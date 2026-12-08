@@ -169,6 +169,59 @@
 </section>
 
     
+<!-- ESPACE ADMINISTRATEUR -->
+<section id="admin-section" class="admin-section" hidden>
+
+  <div class="admin-header">
+    <span class="eyebrow">ESPACE ADMINISTRATION</span>
+    <h2>Tableau de bord administrateur</h2>
+    <p>Gérez les inscriptions et les utilisateurs de votre plateforme.</p>
+  </div>
+
+  <div class="admin-stats">
+
+    <div class="admin-stat-card">
+      <span>👥</span>
+      <h3 id="totalUsers">0</h3>
+      <p>Utilisateurs inscrits</p>
+    </div>
+
+    <div class="admin-stat-card">
+      <span>⏳</span>
+      <h3 id="pendingUsers">0</h3>
+      <p>En attente</p>
+    </div>
+
+    <div class="admin-stat-card">
+      <span>✅</span>
+      <h3 id="approvedUsers">0</h3>
+      <p>Comptes approuvés</p>
+    </div>
+
+  </div>
+
+  <div class="admin-users">
+    <h3>Gestion des inscriptions</h3>
+
+    <div id="adminMessage"></div>
+
+    <div id="usersList">
+      Chargement des utilisateurs...
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="primary-button"
+    onclick="logoutUser()"
+  >
+    Se déconnecter
+  </button>
+
+</section>
+
+
+    
     <footer>
       © 2026 SIMULATEUR IA DE FORMATION — Tous droits réservés.
     </footer>
