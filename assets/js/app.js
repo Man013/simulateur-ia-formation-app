@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
     SUPABASE_KEY
   );
 
-  console.log("Connexion Supabase initialisée");
+  console.log("Supabase initialisé");
 
   // =====================================
   // 2. ELEMENTS HTML
@@ -24,6 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const authSection = document.getElementById("auth-section");
   const hero = document.querySelector(".hero");
+  const adminSection = document.getElementById("admin-section");
 
   const loginForm = document.getElementById("loginForm");
   const registerForm = document.getElementById("registerForm");
@@ -35,13 +36,27 @@ document.addEventListener("DOMContentLoaded", () => {
   const authDescription = document.getElementById("auth-description");
   const authMessage = document.getElementById("authMessage");
 
+  const adminMessage = document.getElementById("adminMessage");
+  const usersList = document.getElementById("usersList");
+
   // =====================================
-  // 3. AFFICHAGE DES FORMULAIRES
+  // 3. OUTILS D'AFFICHAGE
   // =====================================
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
 
   function openAuth() {
     authSection.hidden = false;
     hero.hidden = true;
+    adminSection.hidden = true;
 
     loginForm.hidden = false;
     registerForm.hidden = true;
@@ -58,8 +73,8 @@ document.addEventListener("DOMContentLoaded", () => {
     authSection.scrollIntoView({ behavior: "smooth" });
   }
 
-  document.querySelectorAll('a[href="#login"]').forEach(button => {
-    button.addEventListener("click", event => {
+  document.querySelectorAll('a[href="#login"]').forEach(link => {
+    link.addEventListener("click", event => {
       event.preventDefault();
       openAuth();
     });
@@ -94,59 +109,67 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // =====================================
-  // 4. INSCRIPTION UTILISATEUR
+  // 4. INSCRIPTION
   // =====================================
 
   registerForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const name = document.getElementById("registerName").value.trim();
-    const email = document.getElementById("registerEmail").value.trim();
-    const password = document.getElementById("registerPassword").value;
+    const name =
+      document.getElementById("registerName").value.trim();
 
-    authMessage.textContent = "Création de votre compte...";
+    const email =
+      document.getElementById("registerEmail").value.trim();
 
-    const { data, error } = await supabaseClient.auth.signUp({
-      email: email,
-      password: password,
-      options: {
-        data: {
-          full_name: name
-        },
-        emailRedirectTo: window.location.origin
-      }
-    });
+    const password =
+      document.getElementById("registerPassword").value;
+
+    authMessage.textContent = "Création du compte...";
+
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: name
+          },
+          emailRedirectTo: window.location.origin
+        }
+      });
 
     if (error) {
-      authMessage.textContent =
-        "Erreur : " + error.message;
+      authMessage.textContent = "Erreur : " + error.message;
       return;
     }
 
     if (data.user) {
       authMessage.textContent =
         "Inscription réussie ! Votre compte est en attente d'approbation par l'administrateur.";
-      
+
       registerForm.reset();
     }
   });
 
   // =====================================
-  // 5. CONNEXION UTILISATEUR
+  // 5. CONNEXION
   // =====================================
 
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
+    const email =
+      document.getElementById("loginEmail").value.trim();
+
+    const password =
+      document.getElementById("loginPassword").value;
 
     authMessage.textContent = "Connexion en cours...";
 
     const { data, error } =
       await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
+        email,
+        password
       });
 
     if (error) {
@@ -159,16 +182,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // =====================================
-  // 6. VERIFICATION APPROBATION
+  // 6. VERIFICATION DU PROFIL
   // =====================================
 
   async function checkApproval(user) {
 
-    const { data: profile, error } = await supabaseClient
-      .from("profiles")
-      .select("role, approval_status")
-      .eq("id", user.id)
-      .single();
+    const { data: profile, error } =
+      await supabaseClient
+        .from("profiles")
+        .select("role, approval_status")
+        .eq("id", user.id)
+        .single();
 
     if (error || !profile) {
       authMessage.textContent =
@@ -188,29 +212,179 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (profile.role === "admin") {
-      authMessage.textContent =
-        "Bienvenue Administrateur ! Votre compte est approuvé.";
+      await openAdminDashboard();
     } else {
       authMessage.textContent =
         "Bienvenue ! Votre compte est approuvé.";
     }
-
-    console.log("Utilisateur approuvé :", profile.role);
   }
 
   // =====================================
-  // 7. DECONNEXION
+  // 7. TABLEAU DE BORD ADMINISTRATEUR
+  // =====================================
+
+  async function openAdminDashboard() {
+
+    hero.hidden = true;
+    authSection.hidden = true;
+    adminSection.hidden = false;
+
+    adminSection.scrollIntoView({
+      behavior: "smooth"
+    });
+
+    await loadUsers();
+  }
+
+  // =====================================
+  // 8. CHARGEMENT DES UTILISATEURS
+  // =====================================
+
+  async function loadUsers() {
+
+    adminMessage.textContent = "";
+    usersList.textContent = "Chargement des utilisateurs...";
+
+    const { data: users, error } =
+      await supabaseClient
+        .from("profiles")
+        .select("id, email, full_name, role, approval_status, created_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+      usersList.textContent =
+        "Erreur de chargement : " + error.message;
+      return;
+    }
+
+    const total = users.length;
+
+    const pending = users.filter(
+      user => user.approval_status === "pending"
+    ).length;
+
+    const approved = users.filter(
+      user => user.approval_status === "approved"
+    ).length;
+
+    document.getElementById("totalUsers").textContent = total;
+    document.getElementById("pendingUsers").textContent = pending;
+    document.getElementById("approvedUsers").textContent = approved;
+
+    if (total === 0) {
+      usersList.textContent = "Aucun utilisateur enregistré.";
+      return;
+    }
+
+    usersList.innerHTML = users.map(user => {
+
+      const status = escapeHTML(user.approval_status);
+      const role = escapeHTML(user.role);
+
+      const actions = user.approval_status === "pending"
+        ? `
+          <button type="button"
+            class="primary-button"
+            data-action="approve"
+            data-id="${escapeHTML(user.id)}">
+            Approuver
+          </button>
+
+          <button type="button"
+            class="secondary-button"
+            data-action="reject"
+            data-id="${escapeHTML(user.id)}">
+            Refuser
+          </button>
+        `
+        : "";
+
+      return `
+        <article class="admin-user-card">
+
+          <h4>${escapeHTML(user.full_name || "Sans nom")}</h4>
+
+          <p>${escapeHTML(user.email)}</p>
+
+          <p>Rôle : ${role}</p>
+
+          <p>Statut : <strong>${status}</strong></p>
+
+          <div class="admin-user-actions">
+            ${actions}
+          </div>
+
+        </article>
+      `;
+
+    }).join("");
+  }
+
+  // =====================================
+  // 9. APPROUVER OU REFUSER
+  // =====================================
+
+  usersList.addEventListener("click", async event => {
+
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const userId = button.dataset.id;
+    const action = button.dataset.action;
+
+    const newStatus =
+      action === "approve" ? "approved" : "rejected";
+
+    const confirmation = action === "approve"
+      ? "Confirmer l'approbation de cet utilisateur ?"
+      : "Confirmer le refus de cette inscription ?";
+
+    if (!confirm(confirmation)) return;
+
+    button.disabled = true;
+    adminMessage.textContent = "Mise à jour en cours...";
+
+    const { error } = await supabaseClient
+      .from("profiles")
+      .update({
+        approval_status: newStatus
+      })
+      .eq("id", userId);
+
+    if (error) {
+      adminMessage.textContent =
+        "Erreur : " + error.message;
+
+      button.disabled = false;
+      return;
+    }
+
+    adminMessage.textContent =
+      action === "approve"
+        ? "Utilisateur approuvé avec succès."
+        : "Inscription refusée.";
+
+    await loadUsers();
+  });
+
+  // =====================================
+  // 10. DECONNEXION
   // =====================================
 
   window.logoutUser = async function() {
-    const { error } = await supabaseClient.auth.signOut();
+
+    const { error } =
+      await supabaseClient.auth.signOut();
 
     if (error) {
-      authMessage.textContent = error.message;
+      adminMessage.textContent = error.message;
       return;
     }
 
     window.location.reload();
   };
+
+  console.log("Application prête");
 
 });
