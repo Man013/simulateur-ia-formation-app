@@ -168,6 +168,111 @@
 
 </section>
 
+
+<!-- ESPACE UTILISATEUR -->
+<section id="user-section" class="user-section" hidden>
+
+  <div class="user-header">
+    <span class="eyebrow">ESPACE DE FORMATION</span>
+    <h2>Bienvenue dans votre espace</h2>
+    <p>Entraînez-vous à gérer des situations réelles de relation client.</p>
+  </div>
+
+  <div class="user-welcome-card">
+    <div>
+      <span class="eyebrow">VOTRE FORMATION</span>
+      <h3>Simulation : Client difficile</h3>
+      <p>Apprenez à gérer les réclamations, les objections et l'impatience.</p>
+      <button type="button" id="startSimulation" class="primary-button">
+        Commencer la simulation →
+      </button>
+    </div>
+    <div class="user-training-icon">🤖</div>
+  </div>
+
+  <div id="simulation-workspace" hidden>
+
+    <div class="simulation-heading">
+      <div>
+        <span class="eyebrow">SIMULATION EN COURS</span>
+        <h3>Conversation avec le client</h3>
+      </div>
+      <span class="simulation-status">● En ligne</span>
+    </div>
+
+    <div class="client-profile">
+      <div class="client-avatar">R</div>
+      <div>
+        <h4 id="clientName">Rakoto — Client virtuel</h4>
+        <p id="clientDifficulty">Niveau : Moyen</p>
+      </div>
+    </div>
+
+    <div id="chatMessages" class="chat-messages">
+      <div class="chat-message client-message">
+        Bonjour ! Je suis vraiment mécontent. Cela fait plusieurs jours que j'attends une réponse concernant mon problème !
+      </div>
+    </div>
+
+    <form id="simulationForm" class="simulation-form">
+      <textarea
+        id="simulationMessage"
+        placeholder="Écrivez votre réponse à Rakoto..."
+        rows="3"
+        required
+      ></textarea>
+
+      <button type="submit" class="primary-button">
+        Envoyer →
+      </button>
+    </form>
+
+    <button type="button" id="endSimulation" class="secondary-button">
+      Terminer la simulation
+    </button>
+
+    <p class="simulation-hint">
+      Conseil : restez professionnel, écoutez le client et cherchez une solution.
+    </p>
+
+  </div>
+
+  <div id="evaluationWorkspace" class="evaluation-workspace" hidden>
+    <span class="eyebrow">BILAN DE VOTRE ENTRAÎNEMENT</span>
+    <h3>Résultats de la simulation</h3>
+    <p>Voici votre évaluation et vos conseils de progression.</p>
+
+    <div class="evaluation-score">
+      <strong id="globalScore">0/100</strong>
+      <span>Score global</span>
+    </div>
+
+    <p id="scoreMessage">Évaluation terminée</p>
+
+    <div class="evaluation-criteria">
+      <p>Empathie et compréhension : <strong id="empathyScore">0/100</strong></p>
+      <p>Écoute et analyse : <strong id="listeningScore">0/100</strong></p>
+      <p>Qualité de la réponse : <strong id="responseScore">0/100</strong></p>
+    </div>
+
+    <div id="feedbackMessage"></div>
+
+    <button type="button" id="restartSimulation" class="primary-button">
+      Recommencer une simulation
+    </button>
+  </div>
+
+  <button
+    type="button"
+    class="secondary-button"
+    onclick="logoutUser()"
+  >
+    Se déconnecter
+  </button>
+
+</section>
+
+    
     
 <!-- ESPACE ADMINISTRATEUR -->
 <section id="admin-section" class="admin-section" hidden>
