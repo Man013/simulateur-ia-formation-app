@@ -185,39 +185,50 @@ document.addEventListener("DOMContentLoaded", () => {
   // 6. VERIFICATION DU PROFIL
   // =====================================
 
-  async function checkApproval(user) {
+  
+async function checkApproval(user) {
 
-    const { data: profile, error } =
-      await supabaseClient
-        .from("profiles")
-        .select("role, approval_status")
-        .eq("id", user.id)
-        .single();
+  const { data: profile, error } =
+    await supabaseClient
+      .from("profiles")
+      .select("role, approval_status")
+      .eq("id", user.id)
+      .maybeSingle();
 
-    if (error || !profile) {
-      authMessage.textContent =
-        "Impossible de vérifier votre profil.";
+  if (error) {
+    console.error("Erreur de vérification du profil :", error);
 
-      await supabaseClient.auth.signOut();
-      return;
-    }
+    authMessage.textContent =
+      "Erreur Supabase (" + error.code + ") : " + error.message;
 
-    if (profile.approval_status !== "approved") {
-
-      authMessage.textContent =
-        "Votre compte est en attente de validation par l'administrateur.";
-
-      await supabaseClient.auth.signOut();
-      return;
-    }
-
-    if (profile.role === "admin") {
-      await openAdminDashboard();
-    } else {
-      authMessage.textContent =
-        "Bienvenue ! Votre compte est approuvé.";
-    }
+    await supabaseClient.auth.signOut();
+    return;
   }
+
+  if (!profile) {
+    authMessage.textContent =
+      "Profil introuvable dans la table profiles. Vérifiez l'identifiant du compte.";
+
+    await supabaseClient.auth.signOut();
+    return;
+  }
+
+  if (profile.approval_status !== "approved") {
+    authMessage.textContent =
+      "Votre compte est en attente de validation par l'administrateur.";
+
+    await supabaseClient.auth.signOut();
+    return;
+  }
+
+  if (profile.role === "admin") {
+    await openAdminDashboard();
+  } else {
+    authMessage.textContent =
+      "Bienvenue ! Votre compte est approuvé.";
+  }
+}
+
 
   // =====================================
   // 7. TABLEAU DE BORD ADMINISTRATEUR
