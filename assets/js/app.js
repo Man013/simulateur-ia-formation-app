@@ -25,6 +25,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const authSection = document.getElementById("auth-section");
   const hero = document.querySelector(".hero");
   const adminSection = document.getElementById("admin-section");
+  
+  const userSection = document.getElementById("user-section");
 
   const loginForm = document.getElementById("loginForm");
   const registerForm = document.getElementById("registerForm");
@@ -57,6 +59,8 @@ document.addEventListener("DOMContentLoaded", () => {
     authSection.hidden = false;
     hero.hidden = true;
     adminSection.hidden = true;
+
+    userSection.hidden = true;
 
     loginForm.hidden = false;
     registerForm.hidden = true;
@@ -221,12 +225,11 @@ async function checkApproval(user) {
     return;
   }
 
-  if (profile.role === "admin") {
-    await openAdminDashboard();
-  } else {
-    authMessage.textContent =
-      "Bienvenue ! Votre compte est approuvé.";
-  }
+ if (profile.role === "admin") {
+  await openAdminDashboard();
+} else {
+  await openUserDashboard();
+}
 }
 
 
@@ -237,6 +240,7 @@ async function checkApproval(user) {
   async function openAdminDashboard() {
 
     hero.hidden = true;
+    userSection.hidden = true;
     authSection.hidden = true;
     adminSection.hidden = false;
 
