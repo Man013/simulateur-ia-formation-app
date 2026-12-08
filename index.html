@@ -79,6 +79,96 @@
       </div>
     </main>
 
+
+<!-- ESPACE AUTHENTIFICATION -->
+<section id="auth-section" class="auth-section" hidden>
+
+  <div class="auth-card">
+
+    <div class="training-icon">🎓</div>
+
+    <h2 id="auth-title">Bienvenue</h2>
+
+    <p id="auth-description">
+      Connectez-vous à votre espace de formation.
+    </p>
+
+    <!-- FORMULAIRE CONNEXION -->
+    <form id="loginForm">
+
+      <label for="loginEmail">Adresse e-mail</label>
+      <input
+        type="email"
+        id="loginEmail"
+        placeholder="Votre adresse e-mail"
+        required
+      >
+
+      <label for="loginPassword">Mot de passe</label>
+      <input
+        type="password"
+        id="loginPassword"
+        placeholder="Votre mot de passe"
+        required
+      >
+
+      <button type="submit" class="primary-button">
+        Se connecter
+      </button>
+
+    </form>
+
+    <!-- FORMULAIRE INSCRIPTION -->
+    <form id="registerForm" hidden>
+
+      <label for="registerName">Nom complet</label>
+      <input
+        type="text"
+        id="registerName"
+        placeholder="Votre nom complet"
+        required
+      >
+
+      <label for="registerEmail">Adresse e-mail</label>
+      <input
+        type="email"
+        id="registerEmail"
+        placeholder="Votre adresse e-mail"
+        required
+      >
+
+      <label for="registerPassword">Mot de passe</label>
+      <input
+        type="password"
+        id="registerPassword"
+        placeholder="Minimum 8 caractères"
+        minlength="8"
+        required
+      >
+
+      <button type="submit" class="primary-button">
+        Créer mon compte
+      </button>
+
+    </form>
+
+    <p id="authMessage"></p>
+
+    <div class="auth-switch">
+      <button type="button" id="showRegister">
+        Créer un compte
+      </button>
+
+      <button type="button" id="showLogin" hidden>
+        Déjà inscrit ? Se connecter
+      </button>
+    </div>
+
+  </div>
+
+</section>
+
+    
     <footer>
       © 2026 SIMULATEUR IA DE FORMATION — Tous droits réservés.
     </footer>
