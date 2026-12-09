@@ -232,6 +232,23 @@ async function checkApproval(user) {
 }
 }
 
+  
+  // =====================================
+  // TABLEAU DE BORD UTILISATEUR
+  // =====================================
+
+  async function openUserDashboard() {
+
+    hero.hidden = true;
+    authSection.hidden = true;
+    adminSection.hidden = true;
+    userSection.hidden = false;
+
+    userSection.scrollIntoView({
+      behavior: "smooth"
+    });
+  }
+
 
   // =====================================
   // 7. TABLEAU DE BORD ADMINISTRATEUR
