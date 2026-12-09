@@ -549,6 +549,9 @@ const globalScore =
 const scoreMessage =
   document.getElementById("scoreMessage");
 
+const responseElement =
+  document.getElementById("responseScore");
+
   let currentClient = null;
   let responseIndex = 0;
 
@@ -795,6 +798,10 @@ endSimulation.addEventListener("click", () => {
 
   if (listeningElement) {
     listeningElement.textContent = listeningScore + "/100";
+  }
+
+  if (responseElement) {
+  responseElement.textContent = solutionScore + "/100";
   }
 
   // Feedback pédagogique
