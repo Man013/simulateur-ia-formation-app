@@ -249,30 +249,79 @@
 
   </div>
 
-  <div id="evaluationWorkspace" class="evaluation-workspace" hidden>
-    <span class="eyebrow">BILAN DE VOTRE ENTRAÎNEMENT</span>
-    <h3>Résultats de la simulation</h3>
-    <p>Voici votre évaluation et vos conseils de progression.</p>
+  
+<div id="evaluationWorkspace" class="evaluation-workspace" hidden>
 
-    <div class="evaluation-score">
-      <strong id="globalScore">0/100</strong>
-      <span>Score global</span>
+  <span class="eyebrow">BILAN DE VOTRE ENTRAÎNEMENT</span>
+
+  <h3>Résultats de la simulation</h3>
+
+  <p>Analyse de votre performance et recommandations pédagogiques.</p>
+
+  <!-- SCORE GLOBAL -->
+  <div class="evaluation-score">
+    <strong id="globalScore">0/100</strong>
+    <span>Score global</span>
+
+    <div class="score-progress">
+      <div id="scoreProgressBar" class="score-progress-fill"></div>
     </div>
-
-    <p id="scoreMessage">Évaluation terminée</p>
-
-    <div class="evaluation-criteria">
-      <p>Empathie et compréhension : <strong id="empathyScore">0/100</strong></p>
-      <p>Écoute et analyse : <strong id="listeningScore">0/100</strong></p>
-      <p>Qualité de la réponse : <strong id="responseScore">0/100</strong></p>
-    </div>
-
-    <div id="feedbackMessage"></div>
-
-    <button type="button" id="restartSimulation" class="primary-button">
-      Recommencer une simulation
-    </button>
   </div>
+
+  <p id="scoreMessage">Évaluation terminée</p>
+
+  <!-- CRITERES D'EVALUATION -->
+  <div class="evaluation-criteria">
+
+    <h4>Votre performance</h4>
+
+    <p>Empathie et compréhension :
+      <strong id="empathyScore">0/100</strong>
+    </p>
+
+    <p>Écoute et analyse :
+      <strong id="listeningScore">0/100</strong>
+    </p>
+
+    <p>Qualité de la réponse :
+      <strong id="responseScore">0/100</strong>
+    </p>
+
+  </div>
+
+  <!-- POINTS FORTS -->
+  <div class="feedback-section">
+    <h4>✓ Vos points forts</h4>
+    <div id="strengthsList">
+      Votre analyse sera affichée ici.
+    </div>
+  </div>
+
+  <!-- AXES D'AMELIORATION -->
+  <div class="feedback-section">
+    <h4>↗ Axes d'amélioration</h4>
+    <div id="improvementsList">
+      Vos axes de progression seront affichés ici.
+    </div>
+  </div>
+
+  <!-- CONSEIL PEDAGOGIQUE -->
+  <div class="feedback-section trainer-advice">
+    <h4>Conseil du formateur</h4>
+    <p id="trainerAdvice">
+      Votre conseil personnalisé apparaîtra ici.
+    </p>
+  </div>
+
+  <!-- BILAN COMPLEMENTAIRE -->
+  <div id="feedbackMessage"></div>
+
+  <button type="button" id="restartSimulation" class="primary-button">
+    Recommencer une simulation
+  </button>
+
+</div>
+
 
   <button
     type="button"
