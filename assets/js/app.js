@@ -304,85 +304,161 @@ async function checkApproval(user) {
   // 8. CHARGEMENT DES UTILISATEURS
   // =====================================
 
-  async function loadUsers() {
+  
+async function loadUsers() {
 
-    adminMessage.textContent = "";
-    usersList.textContent = "Chargement des utilisateurs...";
+  adminMessage.textContent = "";
+  usersList.textContent = "Chargement des utilisateurs...";
 
-    const { data: users, error } =
-      await supabaseClient
-        .from("profiles")
-        .select("id, email, full_name, role, approval_status, created_at")
-        .order("created_at", { ascending: false });
+  const { data: users, error } =
+    await supabaseClient
+      .from("profiles")
+      .select("id, email, full_name, role, approval_status, created_at")
+      .order("created_at", { ascending: false });
 
-    if (error) {
-      usersList.textContent =
-        "Erreur de chargement : " + error.message;
-      return;
-    }
-
-    const total = users.length;
-
-    const pending = users.filter(
-      user => user.approval_status === "pending"
-    ).length;
-
-    const approved = users.filter(
-      user => user.approval_status === "approved"
-    ).length;
-
-    document.getElementById("totalUsers").textContent = total;
-    document.getElementById("pendingUsers").textContent = pending;
-    document.getElementById("approvedUsers").textContent = approved;
-
-    if (total === 0) {
-      usersList.textContent = "Aucun utilisateur enregistré.";
-      return;
-    }
-
-    usersList.innerHTML = users.map(user => {
-
-      const status = escapeHTML(user.approval_status);
-      const role = escapeHTML(user.role);
-
-      const actions = user.approval_status === "pending"
-        ? `
-          <button type="button"
-            class="primary-button"
-            data-action="approve"
-            data-id="${escapeHTML(user.id)}">
-            Approuver
-          </button>
-
-          <button type="button"
-            class="secondary-button"
-            data-action="reject"
-            data-id="${escapeHTML(user.id)}">
-            Refuser
-          </button>
-        `
-        : "";
-
-      return `
-        <article class="admin-user-card">
-
-          <h4>${escapeHTML(user.full_name || "Sans nom")}</h4>
-
-          <p>${escapeHTML(user.email)}</p>
-
-          <p>Rôle : ${role}</p>
-
-          <p>Statut : <strong>${status}</strong></p>
-
-          <div class="admin-user-actions">
-            ${actions}
-          </div>
-
-        </article>
-      `;
-
-    }).join("");
+  if (error) {
+    usersList.textContent =
+      "Erreur de chargement : " + error.message;
+    return;
   }
+
+  // Conserver les utilisateurs en mémoire
+  allUsers = users || [];
+
+  const total = allUsers.length;
+
+  const pending = allUsers.filter(
+    user => user.approval_status === "pending"
+  );
+
+  const approved = allUsers.filter(
+    user => user.approval_status === "approved"
+  );
+
+  // Actualiser les statistiques
+  document.getElementById("totalUsers").textContent = total;
+  document.getElementById("pendingUsers").textContent = pending.length;
+  document.getElementById("approvedUsers").textContent = approved.length;
+
+  // Actualiser le compteur de notifications
+  notificationCount.textContent = pending.length;
+
+  // Afficher les demandes d'adhésion en attente
+  if (pending.length === 0) {
+    notificationList.innerHTML =
+      "<p>Aucune nouvelle demande d'adhésion.</p>";
+  } else {
+    notificationList.innerHTML = pending.map(user => `
+      <div class="notification-item">
+        <strong>Nouvelle demande d'adhésion</strong>
+        <p>${escapeHTML(user.full_name || "Nouvel utilisateur")}</p>
+        <small>${escapeHTML(user.email || "")}</small>
+      </div>
+    `).join("");
+  }
+
+  // Afficher la liste filtrée
+  renderUsers();
+}
+
+
+// =====================================
+// AFFICHAGE ET FILTRAGE DES UTILISATEURS
+// =====================================
+
+function renderUsers() {
+
+  const search = userSearch.value.trim().toLowerCase();
+  const filter = userStatusFilter.value;
+
+  const filteredUsers = allUsers.filter(user => {
+
+    const name = (user.full_name || "").toLowerCase();
+    const email = (user.email || "").toLowerCase();
+
+    const matchesSearch =
+      name.includes(search) || email.includes(search);
+
+    const matchesStatus =
+      filter === "all" || user.approval_status === filter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  if (filteredUsers.length === 0) {
+    usersList.innerHTML =
+      "<p>Aucun utilisateur ne correspond à votre recherche.</p>";
+    return;
+  }
+
+  usersList.innerHTML = filteredUsers.map(user => {
+
+    const status = escapeHTML(user.approval_status);
+    const role = escapeHTML(user.role);
+
+    const actions = user.approval_status === "pending"
+      ? `
+        <button type="button"
+          class="primary-button"
+          data-action="approve"
+          data-id="${escapeHTML(user.id)}">
+          Approuver
+        </button>
+
+        <button type="button"
+          class="secondary-button"
+          data-action="reject"
+          data-id="${escapeHTML(user.id)}">
+          Refuser
+        </button>
+      `
+      : "";
+
+    return `
+      <article class="admin-user-card">
+
+        <h4>${escapeHTML(user.full_name || "Sans nom")}</h4>
+
+        <p>${escapeHTML(user.email || "")}</p>
+
+        <p>Rôle : ${role}</p>
+
+        <p>Statut : <strong>${status}</strong></p>
+
+        <div class="admin-user-actions">
+          ${actions}
+        </div>
+
+      </article>
+    `;
+
+  }).join("");
+}
+
+
+// =====================================
+// COMMANDES DU TABLEAU ADMINISTRATEUR
+// =====================================
+
+// Recherche instantanée
+userSearch.addEventListener("input", renderUsers);
+
+// Filtrage par statut
+userStatusFilter.addEventListener("change", renderUsers);
+
+// Actualisation depuis Supabase
+refreshUsers.addEventListener("click", loadUsers);
+
+// Ouvrir les notifications
+toggleNotifications.addEventListener("click", () => {
+  adminNotifications.hidden = !adminNotifications.hidden;
+});
+
+// Fermer les notifications
+closeNotifications.addEventListener("click", () => {
+  adminNotifications.hidden = true;
+});
+
 
   // =====================================
   // 9. APPROUVER OU REFUSER
