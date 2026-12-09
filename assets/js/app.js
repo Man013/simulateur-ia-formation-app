@@ -804,20 +804,71 @@ endSimulation.addEventListener("click", () => {
   responseElement.textContent = solutionScore + "/100";
   }
 
-  // Feedback pédagogique
-  if (global >= 80) {
-    scoreMessage.textContent =
-      "Excellent travail ! Votre gestion de la relation client est convaincante.";
-  } else if (global >= 60) {
-    scoreMessage.textContent =
-      "Bon travail ! Quelques améliorations vous permettront de progresser.";
-  } else if (global >= 40) {
-    scoreMessage.textContent =
-      "Des progrès sont nécessaires. Travaillez votre écoute et vos propositions.";
+ 
+  // =====================================
+  // FEEDBACK PEDAGOGIQUE PERSONNALISE
+  // =====================================
+
+  const strengths = [];
+  const improvements = [];
+
+  if (empathyScore >= 50) {
+    strengths.push("Vous avez montré de l'empathie envers le client.");
   } else {
-    scoreMessage.textContent =
-      "Continuez à vous entraîner. Pensez à reconnaître les émotions du client et à proposer des solutions concrètes.";
+    improvements.push("Reconnaissez davantage les émotions et le mécontentement du client.");
   }
+
+  if (listeningScore >= 50) {
+    strengths.push("Vous avez pris en compte les préoccupations du client.");
+  } else {
+    improvements.push("Posez davantage de questions pour mieux comprendre le problème.");
+  }
+
+  if (solutionScore >= 50) {
+    strengths.push("Vous avez proposé des pistes de résolution.");
+  } else {
+    improvements.push("Proposez une solution concrète, avec des étapes et un délai de suivi.");
+  }
+
+  // Afficher les points forts
+  document.getElementById("strengthsList").innerHTML =
+    strengths.length
+      ? "<ul>" + strengths.map(item => `<li>${item}</li>`).join("") + "</ul>"
+      : "<p>Continuez vos efforts pour développer vos compétences.</p>";
+
+  // Afficher les axes d'amélioration
+  document.getElementById("improvementsList").innerHTML =
+    improvements.length
+      ? "<ul>" + improvements.map(item => `<li>${item}</li>`).join("") + "</ul>"
+      : "<p>Très bon travail ! Continuez à maintenir ce niveau.</p>";
+
+  // Conseil du formateur selon le critère le plus faible
+  const trainerAdvice = document.getElementById("trainerAdvice");
+
+  if (empathyScore <= listeningScore && empathyScore <= solutionScore) {
+    trainerAdvice.textContent =
+      "Avant de chercher une solution, prenez le temps de reconnaître les émotions du client. Une écoute empathique aide à rétablir la confiance.";
+  } else if (listeningScore <= solutionScore) {
+    trainerAdvice.textContent =
+      "Reformulez la demande du client et posez des questions précises avant de proposer une réponse. Cela permet d'éviter les malentendus.";
+  } else {
+    trainerAdvice.textContent =
+      "Transformez vos explications en engagements concrets : indiquez les actions prévues, les délais et les modalités de suivi.";
+  }
+
+  // Barre de progression du score global
+  const scoreProgressBar =
+    document.getElementById("scoreProgressBar");
+
+  if (scoreProgressBar) {
+    scoreProgressBar.style.width = global + "%";
+  }
+
+  // Bilan complémentaire
+  document.getElementById("feedbackMessage").textContent =
+    "Votre résultat est de " + global +
+    "/100. Continuez à vous entraîner pour améliorer votre maîtrise de la relation client.";
+
 
   // Basculer vers les résultats
   simulationWorkspace.hidden = true;
