@@ -417,6 +417,185 @@ async function checkApproval(user) {
     window.location.reload();
   };
 
+
+  // =====================================
+  // 11. PERSONNALITES DE RAKOTO
+  // =====================================
+
+  const clientLevel = document.getElementById("clientLevel");
+  const startSimulation = document.getElementById("startSimulation");
+  const simulationWorkspace = document.getElementById("simulation-workspace");
+  const simulationForm = document.getElementById("simulationForm");
+  const simulationMessage = document.getElementById("simulationMessage");
+  const chatMessages = document.getElementById("chatMessages");
+  const clientName = document.getElementById("clientName");
+  const clientDifficulty = document.getElementById("clientDifficulty");
+  const evaluationWorkspace = document.getElementById("evaluationWorkspace");
+
+  let currentClient = null;
+  let responseIndex = 0;
+
+  const clientProfiles = {
+
+    facile: {
+      label: "Facile — Débutant",
+      opening: "Bonjour ! J'ai une petite difficulté avec mon compte. Pourriez-vous m'aider, s'il vous plaît ?",
+      responses: [
+        "Merci pour votre aide. Vous êtes très aimable.",
+        "D'accord, je comprends mieux maintenant.",
+        "Votre explication est claire. Merci beaucoup !",
+        "Je suis satisfait de votre réponse."
+      ],
+      solution: "Votre proposition me convient. Merci de prendre le temps de m'aider.",
+      delay: "Je comprends. Je peux patienter si vous m'expliquez le délai."
+    },
+
+    intermediaire: {
+      label: "Intermédiaire",
+      opening: "Bonjour. Je vous contacte parce que mon problème n'est toujours pas résolu. J'aimerais comprendre ce qui se passe.",
+      responses: [
+        "Je comprends, mais j'aimerais obtenir une solution concrète.",
+        "Pourquoi dois-je attendre encore ? Pouvez-vous m'expliquer ?",
+        "Votre réponse est intéressante, mais comment allez-vous résoudre mon problème ?",
+        "Je voudrais avoir davantage de précisions avant d'accepter."
+      ],
+      solution: "Votre proposition semble intéressante, mais pouvez-vous me préciser comment elle va fonctionner ?",
+      delay: "Encore un délai ? J'aimerais comprendre pourquoi cela prend autant de temps."
+    },
+
+    difficile: {
+      label: "Difficile — Avancé",
+      opening: "Bonjour ! Je suis vraiment mécontent. Cela fait plusieurs jours que j'attends une réponse concernant mon problème !",
+      responses: [
+        "Ce n'est pas acceptable ! J'attends une solution rapidement.",
+        "Vous ne répondez pas vraiment à ma question. Je commence à perdre patience !",
+        "Je suis très déçu de votre service. Pourquoi devrais-je vous faire confiance ?",
+        "Je ne veux plus de promesses. Je veux une solution concrète !"
+      ],
+      solution: "C'est bien beau de proposer une solution, mais comment pouvez-vous me garantir qu'elle sera appliquée ?",
+      delay: "Vous me demandez encore d'attendre ? Cela devient vraiment inacceptable !"
+    },
+
+    "tres-exigeant": {
+      label: "Très exigeant — Expert",
+      opening: "Bonjour. Je vais être direct : votre service n'est pas à la hauteur de mes attentes. Je souhaite une explication précise et une solution immédiate.",
+      responses: [
+        "Votre réponse manque de précision. Je veux des faits et des engagements concrets.",
+        "Je ne suis pas convaincu. Quelles garanties pouvez-vous réellement me donner ?",
+        "Je vous demande de prendre la responsabilité de ce dossier.",
+        "Je ne souhaite pas entendre de nouvelles promesses sans échéance précise.",
+        "Expliquez-moi exactement ce que vous allez faire et dans quel délai."
+      ],
+      solution: "Je veux connaître les étapes exactes, les délais et la personne responsable du suivi.",
+      delay: "Ce délai est-il réellement justifié ? Je souhaite une explication professionnelle."
+    }
+
+  };
+
+  // =====================================
+  // 12. AFFICHAGE DES MESSAGES
+  // =====================================
+
+  function addChatMessage(message, sender) {
+    const bubble = document.createElement("div");
+
+    bubble.className = sender === "client"
+      ? "chat-message client-message"
+      : "chat-message user-message";
+
+    bubble.textContent = message;
+
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // =====================================
+  // 13. DEMARRER UNE SIMULATION
+  // =====================================
+
+  startSimulation.addEventListener("click", () => {
+
+    const selectedLevel = clientLevel.value;
+
+    currentClient = clientProfiles[selectedLevel];
+
+    if (!currentClient) return;
+
+    responseIndex = 0;
+
+    document.querySelector(".user-welcome-card").hidden = true;
+    evaluationWorkspace.hidden = true;
+    simulationWorkspace.hidden = false;
+
+    clientName.textContent = "Rakoto — Client virtuel";
+    clientDifficulty.textContent = "Niveau : " + currentClient.label;
+
+    chatMessages.innerHTML = "";
+
+    addChatMessage(currentClient.opening, "client");
+
+    simulationMessage.value = "";
+
+    simulationWorkspace.scrollIntoView({
+      behavior: "smooth"
+    });
+
+  });
+
+  // =====================================
+  // 14. REPONSES DE RAKOTO
+  // =====================================
+
+  simulationForm.addEventListener("submit", (event) => {
+
+    event.preventDefault();
+
+    if (!currentClient) return;
+
+    const message = simulationMessage.value.trim();
+
+    if (!message) return;
+
+    addChatMessage(message, "user");
+
+    const normalizedMessage = message.toLowerCase();
+
+    let response;
+
+    if (
+      normalizedMessage.includes("solution") ||
+      normalizedMessage.includes("résoudre") ||
+      normalizedMessage.includes("resoudre")
+    ) {
+      response = currentClient.solution;
+    }
+
+    else if (
+      normalizedMessage.includes("délai") ||
+      normalizedMessage.includes("attendre") ||
+      normalizedMessage.includes("attente")
+    ) {
+      response = currentClient.delay;
+    }
+
+    else {
+      const responses = currentClient.responses;
+
+      response = responses[
+        responseIndex % responses.length
+      ];
+
+      responseIndex++;
+    }
+
+    addChatMessage(response, "client");
+
+    simulationMessage.value = "";
+    simulationMessage.focus();
+
+  });
+
+  
   console.log("Application prête");
 
 });
