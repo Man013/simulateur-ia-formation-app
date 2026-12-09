@@ -182,10 +182,22 @@
     <div>
       <span class="eyebrow">VOTRE FORMATION</span>
       <h3>Simulation : Client difficile</h3>
-      <p>Apprenez à gérer les réclamations, les objections et l'impatience.</p>
-      <button type="button" id="startSimulation" class="primary-button">
-        Commencer la simulation →
-      </button>
+      
+<p>Apprenez à gérer les réclamations, les objections et l'impatience.</p>
+
+<label for="clientLevel">Choisissez votre client virtuel :</label>
+
+<select id="clientLevel" required>
+  <option value="facile">Client facile — Débutant</option>
+  <option value="intermediaire" selected>Client intermédiaire</option>
+  <option value="difficile">Client difficile — Avancé</option>
+  <option value="tres-exigeant">Client très exigeant — Expert</option>
+</select>
+
+<button type="button" id="startSimulation" class="primary-button">
+  Commencer la simulation →
+</button>
+
     </div>
     <div class="user-training-icon">🤖</div>
   </div>
