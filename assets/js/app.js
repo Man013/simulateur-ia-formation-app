@@ -809,6 +809,8 @@ endSimulation.addEventListener("click", () => {
   // FEEDBACK PEDAGOGIQUE PERSONNALISE
   // =====================================
 
+console.log("TEST : le feedback pédagogique démarre");
+  
   const strengths = [];
   const improvements = [];
 
