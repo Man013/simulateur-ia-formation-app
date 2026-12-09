@@ -42,6 +42,37 @@ document.addEventListener("DOMContentLoaded", () => {
   const usersList = document.getElementById("usersList");
 
   // =====================================
+// NOUVEAUX OUTILS ADMINISTRATEUR
+// =====================================
+
+const notificationCount =
+  document.getElementById("notificationCount");
+
+const notificationList =
+  document.getElementById("notificationList");
+
+const adminNotifications =
+  document.getElementById("adminNotifications");
+
+const toggleNotifications =
+  document.getElementById("toggleNotifications");
+
+const closeNotifications =
+  document.getElementById("closeNotifications");
+
+const refreshUsers =
+  document.getElementById("refreshUsers");
+
+const userSearch =
+  document.getElementById("userSearch");
+
+const userStatusFilter =
+  document.getElementById("userStatusFilter");
+
+// Liste des utilisateurs chargés depuis Supabase
+let allUsers = [];
+
+  // =====================================
   // 3. OUTILS D'AFFICHAGE
   // =====================================
 
