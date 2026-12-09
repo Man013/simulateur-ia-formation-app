@@ -712,7 +712,117 @@ const scoreMessage =
 
   });
 
+
+// =====================================
+// 15. TERMINER ET EVALUER LA SIMULATION
+// =====================================
+
+endSimulation.addEventListener("click", () => {
+
+  if (!currentClient) {
+    alert("Aucune simulation en cours.");
+    return;
+  }
+
+  // Récupérer les réponses du participant
+  const userMessages = Array.from(
+    chatMessages.querySelectorAll(".user-message")
+  ).map(message => message.textContent.toLowerCase());
+
+  if (userMessages.length === 0) {
+    alert("Veuillez répondre au client avant de terminer la simulation.");
+    return;
+  }
+
+  // Regrouper toutes les réponses
+  const conversation = userMessages.join(" ");
+
+  // Normaliser le texte pour faciliter l'analyse
+  const text = conversation.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  // Détecter les marques d'empathie
+  const empathyWords = [
+    "comprends", "desole", "navre", "je vous ecoute",
+    "votre probleme", "votre situation", "je comprends"
+  ];
+
+  // Détecter les signes d'écoute et de compréhension
+  const listeningWords = [
+    "expliquez", "precisez", "si je comprends",
+    "votre demande", "votre probleme", "pouvez-vous",
+    "je vais verifier"
+  ];
+
+  const solutionWords = [
+    "solution", "resoudre", "proposer", "traiter",
+    "verifier", "action", "delai", "suivi"
+  ];
+
+  function calculateCriterion(words) {
+    const matches = words.filter(word =>
+      text.includes(
+        word.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      )
+    );
+
+    return Math.min(100, matches.length * 25);
+  }
+
+  const empathyScore = calculateCriterion(empathyWords);
+  const listeningScore = calculateCriterion(listeningWords);
+  const solutionScore = calculateCriterion(solutionWords);
+
+  // Calcul de la note globale
+  const global = Math.round(
+    (empathyScore + listeningScore + solutionScore) / 3
+  );
+
+  // Afficher les résultats
+  globalScore.textContent = global + "/100";
+
+  const empathyElement =
+    document.getElementById("empathyScore");
+
+  const listeningElement =
+    document.getElementById("listeningScore");
+
+  if (empathyElement) {
+    empathyElement.textContent = empathyScore + "/100";
+  }
+
+  if (listeningElement) {
+    listeningElement.textContent = listeningScore + "/100";
+  }
+
+  // Feedback pédagogique
+  if (global >= 80) {
+    scoreMessage.textContent =
+      "Excellent travail ! Votre gestion de la relation client est convaincante.";
+  } else if (global >= 60) {
+    scoreMessage.textContent =
+      "Bon travail ! Quelques améliorations vous permettront de progresser.";
+  } else if (global >= 40) {
+    scoreMessage.textContent =
+      "Des progrès sont nécessaires. Travaillez votre écoute et vos propositions.";
+  } else {
+    scoreMessage.textContent =
+      "Continuez à vous entraîner. Pensez à reconnaître les émotions du client et à proposer des solutions concrètes.";
+  }
+
+  // Basculer vers les résultats
+  simulationWorkspace.hidden = true;
+  evaluationWorkspace.hidden = false;
+
+  evaluationWorkspace.scrollIntoView({
+    behavior: "smooth"
+  });
+
+});
+
   
   console.log("Application prête");
 
 });
+
+
