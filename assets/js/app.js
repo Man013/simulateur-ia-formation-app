@@ -131,16 +131,17 @@ document.addEventListener("DOMContentLoaded", () => {
     authMessage.textContent = "Création du compte...";
 
     const { data, error } =
-      await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: name
-          },
-          emailRedirectTo: window.location.origin
-        }
-      });
+  await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: name
+      },
+      emailRedirectTo:
+        "https://man013.github.io/simulateur-ia-formation-app/"
+    }
+  });
 
     if (error) {
       authMessage.textContent = "Erreur : " + error.message;
