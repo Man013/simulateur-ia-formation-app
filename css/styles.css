@@ -1457,3 +1457,75 @@ footer {
 
 
 
+
+
+
+/* =====================================
+   CORRECTION DES CARTES STATISTIQUES
+===================================== */
+
+.admin-stat-card {
+  min-width: 0;
+  min-height: 180px;
+  box-sizing: border-box;
+}
+
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 24px;
+}
+
+.stat-card-top .stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 22px !important;
+  line-height: 1;
+}
+
+.stat-card-top .stat-label {
+  display: block;
+  flex: 0 1 auto;
+  max-width: 65%;
+  min-width: 0;
+  font-size: 12px !important;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 1px;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: break-word;
+  color: #a9bedc;
+}
+
+.admin-stat-card h3 {
+  font-size: 34px !important;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.admin-stat-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .admin-stat-card {
+    min-height: 165px;
+    padding: 18px;
+  }
+
+  .stat-card-top .stat-label {
+    font-size: 10px !important;
+  }
+}
