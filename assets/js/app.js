@@ -719,6 +719,8 @@ const scoreMessage =
 
 endSimulation.addEventListener("click", () => {
 
+  console.log("TEST : clic sur Terminer détecté");
+
   if (!currentClient) {
     alert("Aucune simulation en cours.");
     return;
