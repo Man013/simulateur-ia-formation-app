@@ -540,6 +540,15 @@ closeNotifications.addEventListener("click", () => {
   const clientDifficulty = document.getElementById("clientDifficulty");
   const evaluationWorkspace = document.getElementById("evaluationWorkspace");
 
+  const endSimulation =
+  document.getElementById("endSimulation");
+
+const globalScore =
+  document.getElementById("globalScore");
+
+const scoreMessage =
+  document.getElementById("scoreMessage");
+
   let currentClient = null;
   let responseIndex = 0;
 
